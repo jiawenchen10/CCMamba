@@ -8,8 +8,11 @@ from typing import Final
 class MultiHeadAttention(nn.Module):
     """
     Multi-Head Self-Attention
-    输入:  [N, d_model]
-    输出:  [N, d_model]
+
+    Input: [N, d_model]
+
+    Output: [N, d_model]
+
     """
     def __init__(self, d_model, num_heads, dropout=0.0):
         super().__init__()
@@ -57,7 +60,6 @@ class MultiHeadAttention(nn.Module):
 class GAttentionLayer(nn.Module):
     """
     Graph Multi-Head Attention
-    （结构与 GMambaLayer 完全一致）
     """
     def __init__(
         self,
@@ -90,7 +92,6 @@ class GAttentionLayer(nn.Module):
         if edge_attr is not None:
             msg = msg + edge_attr
 
-        # 邻居聚合
         agg = scatter_add(msg, row, dim=0, dim_size=x.size(0))
 
         h = self.in_proj(agg)
@@ -161,13 +162,12 @@ class BiGAttentionLayer(nn.Module):
         # Multi-Head Attention
         h = self.mh_attn(h)
 
-        # 残差
         out = self.out_proj(self.dropout(h)) + x
         return out
 
 class BiGAttentionConv(nn.Module):
     """
-    多层双向 Graph Multi-Head Attention
+    Multi-Head Attention (Multi-layer Bidirectional Graph)
     """
     def __init__(
         self,

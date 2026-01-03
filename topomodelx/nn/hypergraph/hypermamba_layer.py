@@ -41,7 +41,7 @@ class MambaBlock(nn.Module):
 
     def __init__(
         self,
-        d_model,       # <<<<<< 改名为 d_model，与 Mamba 一致
+        d_model,        
         d_state=16,
         d_conv=4,
         expand=2,
@@ -76,7 +76,6 @@ class MambaBlock(nn.Module):
 
 # ------------------------------
 # Hypergraph Mamba Layer
-# (NO ATTENTION)
 # ------------------------------
 class HypermambaLayer(MessagePassing):
     """
@@ -632,30 +631,47 @@ class MultiHeadMambalayer(nn.Module):
     """
     Multi-head version of BiHypermambaLayer.
 
-    使用方式：
-        - 输入输出接口与 BiHypermambaLayer 完全一致：
-              forward(x_0, incidence_1) -> (x_0, x_1)
-        - 内部把 BiHypermambaLayer 当作一个 head，
-          默认复制 num_heads=4 个 head，并行计算后在特征维上拼接。
+    Usage:
 
-    参数
+    - Input/output interface is completely identical to BiHypermambaLayer:
+
+    forward(x_0, incidence_1) -> (x_0, x_1)
+
+    - Internally, BiHypermambaLayer is treated as a head,
+
+    by default, num_heads = 4 heads are copied, computed in parallel, and then concatenated along the feature dimensions.
+
+    Parameters
+
     ----
     in_channels : int
-        输入节点特征维度（与原 BiHypermambaLayer 一致）。
-    hidden_channels : int
-        Multi-head 最终输出的维度。
-        注意：内部每个 head 的输出维度 = hidden_channels // num_heads，
-              多个 head 拼接后恢复为 hidden_channels。
-    num_heads : int, default = 4
-        多头数。
-    **kwargs :
-        直接传给 BiHypermambaLayer 的其他参数。
 
-    要求
+    Input node feature dimensions (consistent with the original BiHypermambaLayer).
+
+    hidden_channels : int
+
+    Dimensions of the final output of the multi-head module.
+
+    Note: The output dimension of each head internally = hidden_channels // num_heads,
+
+    Multiple heads concatenated restore hidden_channels.
+
+    num_heads : int, default = 4
+
+    Number of heads.
+
+    **kwargs :
+
+    Other parameters directly passed to BiHypermambaLayer.
+
+    Requirements:
+
     ----
     hidden_channels % num_heads == 0
-        确保可以平均分给每个 head。
-    """
+
+    Ensure that the channels can be evenly distributed across each head.
+
+     """
 
     def __init__(
         self,
@@ -666,20 +682,16 @@ class MultiHeadMambalayer(nn.Module):
     ):
         super().__init__()
 
-        assert hidden_channels % num_heads == 0, \
-            f"hidden_channels={hidden_channels} 必须能被 num_heads={num_heads} 整除"
+        assert hidden_channels % num_heads == 0 
 
         self.in_channels = in_channels
         self.hidden_channels = hidden_channels
         self.num_heads = num_heads
 
-        # 每个 head 的输出维度
         head_hidden_channels = hidden_channels // num_heads
         self.head_hidden_channels = head_hidden_channels
 
-        # ---------------------------------------------------------------------
-        # 4 个并行的 BiHypermambaLayer，每个作为一个 head
-        # ---------------------------------------------------------------------
+
         self.heads = nn.ModuleList([
             BiHypermambaLayer(
                 in_channels=in_channels,
@@ -689,35 +701,21 @@ class MultiHeadMambalayer(nn.Module):
             for _ in range(num_heads)
         ])
 
+   
     def forward(self, x_0: torch.Tensor, incidence_1: torch.Tensor):
-        """
-        Parameters
-        ----------
-        x_0 : (n_nodes, in_channels)
-            节点特征。
-        incidence_1 : (n_nodes, n_edges), sparse tensor
-            点-超边的关联矩阵。
+        
 
-        Returns
-        -------
-        x_0_out : (n_nodes, hidden_channels)
-            多头后拼接得到的节点表示。
-        x_1_out : (n_edges, hidden_channels)
-            多头后拼接得到的超边表示。
-        """
         x0_heads = []
         x1_heads = []
 
-        # 所有 head 共用同一个输入 x_0, incidence_1
         for head in self.heads:
             x0_h, x1_h = head(x_0, incidence_1)
             x0_heads.append(x0_h)  # (n_nodes, head_hidden_channels)
             x1_heads.append(x1_h)  # (n_edges, head_hidden_channels)
 
-        # 在特征维度拼接 → (n_nodes, num_heads * head_hidden_channels)
+        #   (n_nodes, num_heads * head_hidden_channels)
         x0_out = torch.cat(x0_heads, dim=-1)
         x1_out = torch.cat(x1_heads, dim=-1)
 
-        # 这里保证 x0_out / x1_out 的维度 是 hidden_channels
-        # 因为 hidden_channels = num_heads * head_hidden_channels
+
         return x0_out, x1_out

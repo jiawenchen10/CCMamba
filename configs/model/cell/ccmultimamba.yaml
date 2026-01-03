@@ -14,8 +14,7 @@ feature_encoder:
     - 1
 
 backbone:
-  _target_: topomodelx.nn.cell.ccmultimamba.CCMultiMamba
-  # /public/chenjiawen/HG/TopoBench/topobench/nn/backbones/cell/ccmamba.py
+  _target_: topomodelx.nn.cell.ccmultimamba.CCMultiMamba 
   in_channels: ${model.feature_encoder.out_channels}
   num_heads: 4
   n_layers: 4

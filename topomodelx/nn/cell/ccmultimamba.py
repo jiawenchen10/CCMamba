@@ -8,12 +8,15 @@ from mamba_ssm import Mamba
 
 class MultiHeadMambaBlock(nn.Module):
     r"""
-    多头 Mamba / 通道分组块：
-    把 d_model 按 num_heads 分成 num_heads 个 head，每个 head 各自过：
-        Linear(har) + Mamba(sol) + Mamba(irr)
+    Multi-head Mamba/channel block generation:
 
-    输入:  x 形状 (B, N, d_model)
-    输出:  out 形状 (B, N, d_model)
+    Divide d_model into num_heads heads, each head processed independently:
+
+    Linear(har) + Mamba(sol) + Mamba(irr)
+
+    Input: x shape (B, N, d_model)
+
+    Output: out shape (B, N, d_model)
     """
 
     def __init__(
@@ -25,12 +28,12 @@ class MultiHeadMambaBlock(nn.Module):
         expand: int = 2,
     ):
         super().__init__()
-        assert d_model % num_heads == 0, "d_model 必须能被 num_heads 整除"
+        assert d_model % num_heads == 0, "d_model must be divisible by num_heads"
         self.d_model = d_model
         self.num_heads = num_heads
         self.head_dim = d_model // num_heads
 
-        # 每个 head 自己的一套 harmonic + sol_mamba + irr_mamba
+         
         self.har_heads = nn.ModuleList([
             nn.Linear(self.head_dim, self.head_dim)
             for _ in range(num_heads)
@@ -61,7 +64,7 @@ class MultiHeadMambaBlock(nn.Module):
         B, N, C = x.shape
         assert C == self.d_model
 
-        # 在最后一维切成 num_heads 段，每段 (B, N, head_dim)
+         
         head_inputs = torch.chunk(x, self.num_heads, dim=-1)
 
         head_outputs = []
@@ -75,7 +78,7 @@ class MultiHeadMambaBlock(nn.Module):
             out_i = z_h + z_s + z_i                  # (B, N, head_dim)
             head_outputs.append(out_i)
 
-        # 在通道维上拼回去 ⇒ (B, N, d_model)
+ 
         out = torch.cat(head_outputs, dim=-1)
         return out
 
@@ -84,26 +87,34 @@ class MultiHeadMambaBlock(nn.Module):
 
 
 class CCMambaLayer(nn.Module):
-    r"""多头 Mamba 版本的 CCMambaLayer。
+    """Multi-head Mamba version of CCMambaLayer.
 
     Parameters
     ----------
     F_in : int
-        输入通道数。
+    Number of input channels.
+
     F_out : int
-        输出通道数（内部 d_model）。
+    Number of output channels (internal d_model).
+
     num_heads : int
-        多头数（d_model 必须能被 num_heads 整除）。
+    Number of heads (d_model must be divisible by num_heads).
+
     d_state, d_conv, expand : int
-        Mamba 相关超参数。
+    Mamba related hyperparameters.
+
     dropout : float
-        dropout 比例。
+    Dropout scale.
+
     use_layernorm : bool
-        是否使用 LayerNorm。
+    Whether to use LayerNorm.
+
     use_residual : bool
-        是否使用残差连接。
+    Whether to use residual connections.
+
     use_graph_mix : bool
-        是否使用基于 Lu/Ld 的简单图消息混合。
+    Whether to use simple graph message mixing based on Lu/Ld.
+
     """
 
     def __init__(
@@ -124,14 +135,14 @@ class CCMambaLayer(nn.Module):
         self.use_residual = use_residual
         self.use_graph_mix = use_graph_mix
 
-        # 1) 统一映射到 F_out / d_model
+        
         self.in_proj = nn.Linear(F_in, F_out) if F_in != F_out else nn.Identity()
 
-        # 2) LayerNorm
+ 
         self.norm1 = nn.LayerNorm(F_out) if use_layernorm else nn.Identity()
         self.norm2 = nn.LayerNorm(F_out) if use_layernorm else nn.Identity()
 
-        # 3) 多头 Mamba Block（内部做：分头 → 每头 (har + 2*Mamba) → concat）
+        
         self.mh_mamba = MultiHeadMambaBlock(
             d_model=F_out,
             num_heads=num_heads,
@@ -140,7 +151,7 @@ class CCMambaLayer(nn.Module):
             expand=expand,
         )
 
-        # 可选：图结构混合 gate
+ 
         if self.use_graph_mix:
             self.graph_gate = nn.Parameter(torch.zeros(1))
 
@@ -154,15 +165,14 @@ class CCMambaLayer(nn.Module):
         else:
             squeezed = False
 
-        # 投影到统一通道
+ 
         h = self.in_proj(xe)     # (B, N, F_out)
         residual = h
 
-        # 归一化 → 多头 MambaBlock
+ 
         h_norm = self.norm1(h)   # (B, N, F_out)
         out = self.mh_mamba(h_norm)  # (B, N, F_out)
-
-        # 可选图混合：对序列维度做 Lu/Ld 的加权
+ 
         if self.use_graph_mix and (Lu is not None or Ld is not None):
             B, N, C = out.shape
             graph_out = 0.0
@@ -175,7 +185,7 @@ class CCMambaLayer(nn.Module):
 
         out = self.dropout(out)
 
-        # 残差 + 第二次归一化
+ 
         if self.use_residual:
             out = out + residual
         out = self.norm2(out)

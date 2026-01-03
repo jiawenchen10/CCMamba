@@ -102,38 +102,3 @@ class CCMambaLayer(nn.Module):
 
         return out
 
-
-
-
-
-
-
-# batch_size = 4       # 样本数量
-# seq_len = 10         # 时间步或节点数
-# in_channels = 32     # 输入特征维度
-
-# # 随机输入张量 (batch, seq_len, dim)
-# x = torch.randn(batch_size, seq_len, in_channels).cuda()
-
-# # 模拟邻接矩阵 (这里不参与计算，只传入)
-# Ld = torch.eye(seq_len).cuda()
-# Lu = torch.eye(seq_len).cuda()
-
-# # 创建模型实例
-# model = CCCN_Mamba(in_channels=in_channels, n_layers=3, dropout=0.1, last_act=True).cuda()
-
-
-# # 前向传播
-# out = model(x, Ld, Lu)
-
-# # 打印输出形状与数值检查
-# print("✅ 输入形状:", x.shape)
-# print("✅ 输出形状:", out.shape)
-# print("✅ 输出张量示例:")
-# print(out[0, :3, :5])  # 打印第一个样本前3个时间步、前5维特征
-
-# # 验证输出维度是否一致
-# assert out.shape == (batch_size, seq_len, in_channels), \
-#     f"Output shape mismatch: expected {(batch_size, seq_len, in_channels)}, got {out.shape}"
-
-# print("\n🎉 测试通过！CCCN_Mamba 模型运行正常。")

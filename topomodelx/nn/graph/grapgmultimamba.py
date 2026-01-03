@@ -6,26 +6,20 @@ from mamba_ssm import Mamba
 from typing import Final
 
 
-# ============================================================
-# Multi-Head Mamba 基本模块
-# ============================================================
+ 
 
 class MultiHeadMamba(nn.Module):
-    """
-    Multi-Head Mamba = 将 hidden 分成 num_heads 份，每份一个 Mamba
-    模仿 MultiHeadAttention 的结构
-    """
+ 
     def __init__(self, d_model, num_heads, d_state=16, expand=2, dropout=0.0):
         super().__init__()
-        assert d_model % num_heads == 0, "d_model 必须可以被 num_heads 整除"
-
+        assert d_model % num_heads == 0
         self.d_model = d_model
         self.num_heads = num_heads
         self.head_dim = d_model // num_heads
 
         self.dropout = nn.Dropout(dropout)
 
-        # 建立多个 Mamba，每个头一个
+ 
         self.heads = nn.ModuleList([
             Mamba(
                 d_model=self.head_dim,
@@ -35,7 +29,7 @@ class MultiHeadMamba(nn.Module):
             for _ in range(num_heads)
         ])
 
-        # 输出线性层
+ 
         self.out_proj = nn.Linear(d_model, d_model)
 
     def forward(self, x):
@@ -44,27 +38,24 @@ class MultiHeadMamba(nn.Module):
         """
         N = x.size(0)
 
-        # 分拆头 [N, d_model] → [N, H, D]
+ 
         x = x.view(N, self.num_heads, self.head_dim)
 
         head_outputs = []
 
-        # 每个头单独走 mamba
+ 
         for h in range(self.num_heads):
             h_in = x[:, h, :].unsqueeze(1)          # [N, 1, D]
             h_out = self.heads[h](h_in).squeeze(1)  # [N, D]
             head_outputs.append(h_out)
 
-        # concat 所有头
+ 
         out = torch.cat(head_outputs, dim=-1)  # [N, d_model]
 
         return self.out_proj(self.dropout(out))
 
 
-
-# ============================================================
-# Graph Multi-Head Mamba Layer
-# ============================================================
+ 
 
 class GMambaLayer(nn.Module):
     """
@@ -98,24 +89,20 @@ class GMambaLayer(nn.Module):
         if edge_attr is not None:
             msg = msg + edge_attr
 
-        # 聚合
+ 
         agg = scatter_add(msg, row, dim=0, dim_size=x.size(0))
 
-        # 输入投影
+ 
         h = self.in_proj(agg)
-
-        # 多头 Mamba
+ 
         h = self.mh_mamba(h)
-
-        # 输出投影
+ 
         out = self.out_proj(self.dropout(h))
         return out
 
 
 
-# ============================================================
-# 双向 Multi-Head Mamba Layer
-# ============================================================
+ 
 
 class BiGMambaLayer(nn.Module):
     """
@@ -169,28 +156,25 @@ class BiGMambaLayer(nn.Module):
         agg_f /= deg_f.clamp(min=1).unsqueeze(-1)
         agg_b /= deg_b.clamp(min=1).unsqueeze(-1)
 
-        # concat 双向
+        # concat (bidirectional)
         agg = torch.cat([agg_f, agg_b], dim=-1)
 
-        # 投影到 hidden
+        # Project to hidden
         h = self.input_proj(agg)
 
         # Multi-Head Mamba
         h = self.mh_mamba(h)
 
-        # 残差
+         
         out = self.out_proj(self.dropout(h)) + x
         return out
 
 
-
-# ============================================================
-# 多层 Multi-Head GMamba 网络
-# ============================================================
+ 
 
 class BiGMambaconv(nn.Module):
     """
-    多层双向 Multi-Head GMamba Conv
+    Multi-Head GMamba Conv
     """
     def __init__(self, in_channels, out_channels, num_layers=2,
                  num_heads=4, d_state=16, expand=2,
@@ -233,10 +217,7 @@ class BiGMambaconv(nn.Module):
         return x
 
 
-
-# ============================================================
-# GMamba 封装
-# ============================================================
+ 
 
 class MultiGMamba(nn.Module):
     supports_edge_attr: Final[bool] = True
