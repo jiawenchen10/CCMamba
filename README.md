@@ -22,7 +22,7 @@ Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and
 </p>
 
 
-**Remark:** This repository proposes a state-space model for higher-order graphs based on [TopoBench](https://github.com/topobench/topobench) and [TopoNetX](https://pyt-team.github.io/toponetx/) (under the MIT license), and integrates it into this framework for easy use by the community. Topological Deep Learning allows to train and compare the performances of all sorts of Topological Neural Networks (TNNs) across the different topological domains refer to a graph, a simplicial complex, a cellular complex, or a hypergraph.
+**Remark:** This repository fistly proposes an unified state-space model for higher-order graph learning based on [TopoBench](https://github.com/topobench/topobench), [TopoNetX](https://pyt-team.github.io/toponetx/), and [TopoModelX](https://github.com/pyt-team/TopoModelX) (under the MIT license), and integrates it into this framework for easy use by the community. Topological Deep Learning allows to train and compare the performances of all sorts of Topological Neural Networks (TNNs) across the different topological domains refer to a graph, a simplicial complex, a cellular complex, or a hypergraph.
 
 
 
