@@ -15,11 +15,10 @@ Welcome to CCMamba's GitHub repository! This repository hosts the code, data and
 
 
 ### 1. Overview and BackGround
-Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and cellular complexes into a unified algebraic-topological structure.  For detailed information, please refer to the [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642)  
-and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.48550/arXiv.2206.00606) papers.
+Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and cellular complexes into a unified algebraic-topological structure.  For detailed information, please refer to the [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642) and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.48550/arXiv.2206.00606) papers.
 
 <p align="center">
-  <img src="imgs/fig01.png" width="500">
+  <img src="imgs/fig01.png" width="700">
 </p>
 
 
@@ -36,7 +35,7 @@ and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.4855
 
 
 <p align="center">
-  <img src="imgs/fig02.png" width="900">
+  <img src="imgs/fig02.png" width="700">
 </p>
 
 
@@ -80,18 +79,76 @@ pip install -r requirements.txt
 
 ####  3.1 Customizing Experiment Configuration
 Once the setup is completed, train and evaluate a neural network.
-Thanks to `hydra` implementation, one can easily override the default experiment configuration through the command line. For instance, the model and dataset can be selected as:
+Thanks to `hydra` implementation, one can easily override the default experiment configuration through the command line. For instance, the model **CCMamba** and dataset **MUTAG** can be selected as:
 
 ```
-python -m topobench model=cell/cwn dataset=graph/MUTAG
+python -m topobench model=graph/gmamba dataset=graph/IMDB-BINARY optimizer.parameters.lr=0.005 model.feature_encoder.out_channels=64 model.backbone.num_layers=2 model.feature_encoder.proj_dropout=0.25 dataset.dataloader_params.batch_size=128 dataset.split_params.data_seed=0,3,5,7,9 trainer.max_epochs=500 trainer.min_epochs=50 trainer.check_val_every_n_epoch=5 callbacks.early_stopping.patience=10 logger.wandb.project=TopoBench --multirun
+
+python -m topobench model=hypergraph/hypermamba dataset=graph/MUTAG optimizer.parameters.lr=0.01 model.feature_encoder.out_channels=128  model.backbone.n_layers=3 model.feature_encoder.proj_dropout=0.5 dataset.dataloader_params.batch_size=32 dataset.split_params.data_seed=0,3,5,7,9 trainer.max_epochs=500 trainer.min_epochs=50 trainer.check_val_every_n_epoch=5 callbacks.early_stopping.patience=10 logger.wandb.project=TopoBench --multirun
+
+python -m topobench model=simplicial/smamba dataset=graph/MUTAG optimizer.parameters.lr=0.001 model.feature_encoder.out_channels=128 model.backbone.n_layers=3 model.readout.readout_name=NoReadOut transforms.graph2simplicial_lifting.signed=True model.feature_encoder.proj_dropout=0.25 dataset.dataloader_params.batch_size=64 dataset.split_params.data_seed=0,3,5,7,9 trainer.max_epochs=500 trainer.min_epochs=50 trainer.check_val_every_n_epoch=5 callbacks.early_stopping.patience=10 logger.wandb.project=TopoBench --multirun
+
+python -m topobench model=cell/ccmamba dataset=graph/MUTAG optimizer.parameters.lr=0.005 model.feature_encoder.out_channels=128 model.backbone.n_layers=2 model.readout.readout_name=PropagateSignalDown model.feature_encoder.proj_dropout=0.25 dataset.dataloader_params.batch_size=32 transforms.graph2cell_lifting.max_cell_length=10 dataset.split_params.data_seed=0,3,5,7,9 trainer.max_epochs=500 trainer.min_epochs=50 trainer.check_val_every_n_epoch=5 callbacks.early_stopping.patience=10 logger.wandb.project=TopoBench --multirun
+
 ```
-**Remark:** By default, our pipeline identifies the source and destination topological domains, and applies a default lifting between them if required.
+
+
+
+#### 3.2 Experiments Reproducibility
+To reproduce Table 1 from the CCMamba paper, please run the following command:
+
+```bash
+
+bash CCMamba/scripts/gnn.sh
+bash CCMamba/scripts/graphmamba.sh 
+
+bash CCMamba/scripts/hgnn.sh
+bash CCMamba/scripts/hypergraphmamba.sh
+
+bash CCMamba/scripts/simplexnn.sh
+bash CCMamba/scripts/simplexmamba.sh
+
+bash CCMamba/scripts/ccnn.sh
+bash CCMamba/scripts/ccmamba.sh
+
+```
+
+
+To reproduce Table 2 and Figure 3 from the CCMamba paper, please run the following command:
+
+```bash
+
+bash CCMamba/scripts/gnnmb_heads.sh
+bash CCMamba/scripts/hyergraphmamba-heads.sh
+bash CCMamba/scripts/simplexmamba-heads.sh
+bash CCMamba/scripts/ccmamba_heads.sh
+
+```
+
+
+
+To reproduce Table 3 from the CCMamba paper, please run the following command:
+
+```bash
+
+bash CCMamba/scripts/ccmamba_isomorphsim.sh
+
+```
+
+To reproduce Table 4 from the CCMamba paper, please run the following command:
+
+```bash
+
+bash CCMamba/scripts/oversmoth.sh
+
+```
 
 
 
 
 
-#### 3.2 Configuring Individual Transforms
+
+#### 3.3 Configuring Individual Transforms
 Transforms allow you to modify your data before processing. There are two main ways to configure transforms: individual transforms and transform groups.
 
 When configuring a single transform, follow these steps:
@@ -117,22 +174,13 @@ To override the default transform, use the following command structure:
 python -m topobench model=<model_type>/<model_name> dataset=<data_type>/<dataset_name> transforms=[<transform_path>/<transform_name>]
 ```
 
-For example, to use the `discrete_configuration_complex` lifting with the `cell/cwn` model:
+For example, to use the `discrete_configuration_complex` lifting with the `cell/ccmamba` model:
 
 ```bash
-python -m topobench model=cell/cwn dataset=graph/MUTAG transforms=[liftings/graph2cell/discrete_configuration_complex]
+python -m topobench model=cell/ccmamba dataset=graph/MUTAG transforms=[liftings/graph2cell/discrete_configuration_complex]
 ```
 
  
-
-#### 3.2 Experiments Reproducibility
-To reproduce Table 1 from the [`TopoBench: A Framework for Benchmarking Topological Deep Learning`](https://arxiv.org/pdf/2406.06642) paper, please run the following command:
-
-```bash
-
-bash scripts/reproduce.sh
-
-```
 
  
 
@@ -274,7 +322,7 @@ Feature liftings address the transfer of data attributes or features during mapp
 
 | Name                | Description                                                                 | Supported Domains |
 |---------------------|-----------------------------------------------------------------------------|-------------------|
-| ProjectionSum       | Projects r-cell features of a graph to r+1-cell structures utilizing incidence matrices \(B_{r}\). | All  |
+| ProjectionSum       | Projects r-cell features of a graph to r+1-cell structures utilizing incidence matrices /(B_{r}/). | All  |
 | ConcatenationLifting | Concatenate r-cell features to obtain r+1-cell features.                   | Simplicial        |
 
 
