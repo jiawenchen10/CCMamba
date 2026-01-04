@@ -15,7 +15,8 @@ Welcome to CCMamba's GitHub repository! This repository hosts the code, data and
 
 
 ### 1. Overview and BackGround
-Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and cellular complexes into a unified algebraic-topological structure.  For detailed information, please refer to the [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642) and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.48550/arXiv.2206.00606) papers.
+Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and cellular complexes into a unified algebraic-topological structure.  For detailed information, please refer to the [Building Topological Neural Networks for Topological Deep Learning](
+https://doi.org/10.48550/arXiv.2304.10031) , [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642) and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.48550/arXiv.2206.00606) papers.
 
 <p align="center">
   <img src="imgs/fig01.png" width="700">
