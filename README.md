@@ -36,7 +36,7 @@ and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.4855
 
 
 <p align="center">
-  <img src="imgs/fig02.png" width="700">
+  <img src="imgs/fig02.png" width="900">
 </p>
 
 
