@@ -36,7 +36,7 @@ https://doi.org/10.48550/arXiv.2304.10031) , [TopoBench: A Framework for Benchma
 
 
 <p align="center">
-  <img src="imgs/fig02.png" width="1200">
+  <img src="imgs/fig02.png" width="1300">
 </p>
 
 
