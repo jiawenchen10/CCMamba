@@ -18,6 +18,10 @@ Welcome to CCMamba's GitHub repository! This repository hosts the code, data and
 Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and cellular complexes into a unified algebraic-topological structure.  For detailed information, please refer to the [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642)  
 and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.48550/arXiv.2206.00606) papers.
 
+<p align="center">
+  <img src="imgs/fig01.png" width="700">
+</p>
+
 
 **Remark:** This repository proposes a state-space model for higher-order graphs based on [TopoBench](https://github.com/topobench/topobench) and [TopoNetX](https://pyt-team.github.io/toponetx/) (under the MIT license), and integrates it into this framework for easy use by the community. Topological Deep Learning allows to train and compare the performances of all sorts of Topological Neural Networks (TNNs) across the different topological domains refer to a graph, a simplicial complex, a cellular complex, or a hypergraph.
 
@@ -25,15 +29,15 @@ and [Topological Deep Learning: Going Beyond Graph Data](https://doi.org/10.4855
 
 
 
-<p align="center">
-  <img src="imgs/fig01.png" width="700">
-</p>
 
  
 **Abstract**: Topological deep learning has emerged for modeling higher-order relational structures beyond pairwise interactions that standard graph neural networks fail to capture. Although combinatorial complexes offer a unified topological framework, most existing topological deep learning methods rely on local message passing via attention mechanisms, which incur quadratic complexity and remain low-dimensional, limiting scalability and rank-aware information propagation in higher-order complexes. We propose Combinatorial Complex Mamba (CCMamba), the first unified mamba-based neural framework for learning on combinatorial complexes. CCMamba reformulates message passing as a selective state-space modeling problem by organizing multi-rank incidence relations into structured sequences processed by rank-aware state-space models. This enables adaptive, directional, and long-range information propagation in linear time without self-attention. We further establish the theoretical analysis that the expressive power upper-bound of CCMamba message passing is the 1-Weisfeiler–Lehman test. Experiments on graph, hypergraph, and simplicial benchmarks demonstrate that CCMamba consistently outperforms existing methods while exhibiting improved scalability and robustness to depth. 
 
 
 
+<p align="center">
+  <img src="imgs/fig02.png" width="700">
+</p>
 
 
 
