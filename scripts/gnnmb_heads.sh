@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # Define log files
-LOG_FILE="scripts/script_output.log"
-ERROR_LOG_FILE="scripts/script_error.log"
-FAILED_LOG_FILE="scripts/failed_runs.log"
+LOG_FILE="logs/logs_output.log"
+ERROR_LOG_FILE="logs/logs_error.log"
+FAILED_LOG_FILE="logs/failed_runs.log"
 
 # Clear previous log files
 > $LOG_FILE
