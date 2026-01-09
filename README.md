@@ -160,7 +160,7 @@ When configuring a single transform, follow these steps:
 The folder structure for transforms is as follows:
 
 ```
-├── configs
+── configs
 │ ├── data_manipulations
 │ ├── transforms
 │ │ └── liftings
@@ -196,7 +196,7 @@ python -m topobench model=cell/ccmamba dataset=graph/MUTAG transforms=[liftings/
 <summary><b>Hierarchy of configuration files</b></summary>
 
 ```
-├── configs                   <- Hydra configs
+── configs                   <- Hydra configs
 │   ├── callbacks                <- Callbacks configs
 │   ├── dataset                  <- Dataset configs
 │   │   ├── graph                    <- Graph dataset configs
