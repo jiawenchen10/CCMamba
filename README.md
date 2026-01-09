@@ -82,7 +82,7 @@ pip install -r requirements.txt
 Once the setup is completed, train and evaluate a neural network.
 Thanks to `hydra` implementation, one can easily override the default experiment configuration through the command line. For instance, the model **CCMamba** and dataset **MUTAG** can be selected as:
 
-```
+```bash
 
 python -m topobench model=graph/gmamba dataset=graph/IMDB-BINARY optimizer.parameters.lr=0.005 model.feature_encoder.out_channels=64 model.backbone.num_layers=2 model.feature_encoder.proj_dropout=0.25 dataset.dataloader_params.batch_size=128 dataset.split_params.data_seed=0,3,5,7,9 trainer.max_epochs=500 trainer.min_epochs=50 trainer.check_val_every_n_epoch=5 callbacks.early_stopping.patience=10 logger.wandb.project=TopoBench --multirun
 
@@ -165,8 +165,8 @@ When configuring a single transform, follow these steps:
 
 The folder structure for transforms is as follows:
 
-```
-── configs
+```bash
+|── configs
 │ ├── data_manipulations
 │ ├── transforms
 │ │ └── liftings
@@ -201,8 +201,8 @@ python -m topobench model=cell/ccmamba dataset=graph/MUTAG transforms=[liftings/
 
 <summary><b>Hierarchy of configuration files</b></summary>
 
-```
-── configs                   <- Hydra configs
+```bash
+|── configs                   <- Hydra configs
 │   ├── callbacks                <- Callbacks configs
 │   ├── dataset                  <- Dataset configs
 │   │   ├── graph                    <- Graph dataset configs
