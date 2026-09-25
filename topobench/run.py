@@ -113,6 +113,8 @@ def get_num_layers(backbone_cfg):
         return backbone_cfg.n_layers
     elif "num_layers" in backbone_cfg:
         return backbone_cfg.num_layers
+    elif "layers" in backbone_cfg:
+        return backbone_cfg.layers
     else:
         return "unknown"
     
@@ -124,6 +126,59 @@ def get_num_heads(backbone_cfg):
         return backbone_cfg.num_heads
     else:
         return "unknown"
+
+
+def get_d_state(backbone_cfg):
+    """Safely extract number of layers from backbone config."""
+    if "d_state" in backbone_cfg:
+        return backbone_cfg.d_state
+    elif "d_state" in backbone_cfg:
+        return backbone_cfg.d_state
+    else:
+        return "unknown"
+
+
+def _sanitize_path_part(value):
+    """Return a filesystem-friendly path component for result directories."""
+    return str(value).replace("\\", "_").replace("/", "_").replace(" ", "_")
+
+
+def get_result_dataset_name(cfg):
+    """Resolve the dataset name used only for result directories."""
+    loader_params = cfg.dataset.loader.parameters
+    result_name = loader_params.get("result_name")
+    if result_name:
+        return _sanitize_path_part(result_name)
+
+    try:
+        dataset_choice = HydraConfig.get().runtime.choices.get("dataset")
+    except Exception:
+        dataset_choice = None
+    if dataset_choice:
+        return _sanitize_path_part(os.path.basename(str(dataset_choice)))
+
+    return _sanitize_path_part(loader_params.get("data_name", "default_dataset"))
+    
+    
+def get_transform_name(transforms_cfg):
+    """Safely extract transform_name from transforms config."""
+    # 检查配置是否为空
+    if not transforms_cfg:
+        return "unknown"
+        
+    # 如果是 Hydra 的 DictConfig 或标准的 Python 字典
+    # 推荐使用 .get() 方法，这样即使键不存在也不会报错，而是返回默认值 "unknown"
+    if hasattr(transforms_cfg, "get"):
+        return transforms_cfg.get("transform_name", "unknown")
+    
+    # 兼容直接使用属性访问 (dot notation) 的情况
+    elif hasattr(transforms_cfg, "transform_name"):
+        return transforms_cfg.transform_name
+        
+    else:
+        return "unknown"
+       
+    
     
 
 import threading
@@ -235,9 +290,17 @@ def run(cfg: DictConfig) -> tuple[dict[str, Any], dict[str, Any]]:
     start_time = time.time()
     gpu_monitor = None
     if torch.cuda.is_available() and cfg.get("monitor_gpu", True):
-        gpu_monitor = GPUMonitor(device_id=1, interval=0.5)
+        visible_devices = os.environ.get("CUDA_VISIBLE_DEVICES", "0")
+        first_visible_device = visible_devices.split(",", maxsplit=1)[0].strip()
+        monitor_device_id = (
+            int(first_visible_device) if first_visible_device.isdigit() else 0
+        )
+        gpu_monitor = GPUMonitor(device_id=monitor_device_id, interval=0.5)
         gpu_monitor.start()
-        log.info("Started real-time GPU memory monitoring.")
+        log.info(
+            "Started real-time GPU memory monitoring on physical GPU %s.",
+            monitor_device_id,
+        )
 
     # Instantiate and load dataset
     log.info(f"Instantiating loader <{cfg.dataset.loader._target_}>")
@@ -250,6 +313,22 @@ def run(cfg: DictConfig) -> tuple[dict[str, Any], dict[str, Any]]:
     dataset_train, dataset_val, dataset_test = (
         preprocessor.load_dataset_splits(cfg.dataset.split_params)
     )
+
+    # A train=false, test=false invocation is used by experiment scripts solely
+    # to materialize reusable transformed datasets. Do not create a model,
+    # trainer, logger, checkpoint, or misleading all-zero result for this mode.
+    if not cfg.get("train") and not cfg.get("test"):
+        if gpu_monitor is not None:
+            gpu_monitor.stop()
+        log.info("Cache-only preprocessing completed; skipping training and testing.")
+        return {}, {
+            "cfg": cfg,
+            "preprocessor": preprocessor,
+            "dataset_train": dataset_train,
+            "dataset_val": dataset_val,
+            "dataset_test": dataset_test,
+        }
+
     # Prepare datamodule
     log.info("Instantiating datamodule...")
     if cfg.dataset.parameters.task_level in ["node", "graph"]:
@@ -380,6 +459,9 @@ def run(cfg: DictConfig) -> tuple[dict[str, Any], dict[str, Any]]:
     log.info("=" * 40)
     log.info(f"Accuracy: {test_metrics.get('test/accuracy', 0):.4f}")
     log.info(f"AUROC:    {test_metrics.get('test/auroc', 0):.4f}")
+    log.info(
+        f"Average Precision: {test_metrics.get('test/average_precision', 0):.4f}"
+    )
     log.info(f"Precision: {test_metrics.get('test/precision', 0):.4f}")
     log.info(f"Recall:    {test_metrics.get('test/recall', 0):.4f}")
     log.info(f"Loss:      {test_metrics.get('test/loss', 0):.4f}")
@@ -394,17 +476,34 @@ def run(cfg: DictConfig) -> tuple[dict[str, Any], dict[str, Any]]:
     # -----------------------------
 
     backbone_target = cfg.model.backbone.get("_target_", "UnknownBackbone")
-    model_name = backbone_target.split(".")[-1] if "." in backbone_target else backbone_target
-    dataset_name = str(cfg.dataset.loader.parameters.get("data_name", "default_dataset"))
+    default_model_name = (
+        backbone_target.split(".")[-1] if "." in backbone_target else backbone_target
+    )
+    model_name = cfg.model.get("results_model_name", default_model_name)
+    dataset_name = get_result_dataset_name(cfg)
+    # transform = cfg.model.transforms.get('transform_name', 'unknown')
+    
     
     n_layers = str(get_num_layers(cfg.model.backbone))
     n_heads = str(get_num_heads(cfg.model.backbone))
-    
+    d_state = str(get_d_state(cfg.model.backbone))
+    # transformer = str(get_d_state(cfg.model.backbone))
 
     # Use Hydra's current output directory (respects --multirun)
 
-    output_base = '/public/chenjiawen/HG/TopoBench/results'
-    metrics_dir = os.path.join(output_base, "metrics_by_ds_model", model_name,dataset_name ,n_layers, n_heads)
+    output_base = cfg.get("results_root", "/public/chenjiawen/HG/TopoBench/results")
+    seed_name = f"seed_{cfg.seed}"
+    data_seed_name = f"data_seed_{cfg.dataset.split_params.data_seed}"
+    metrics_dir = os.path.join(
+        output_base,
+        dataset_name,
+        model_name,
+        n_layers,
+        n_heads,
+        d_state,
+        seed_name,
+        data_seed_name,
+    )
     os.makedirs(metrics_dir, exist_ok=True)
 
 
@@ -419,17 +518,26 @@ def run(cfg: DictConfig) -> tuple[dict[str, Any], dict[str, Any]]:
         f.write("-" * 50 + "\n")
         f.write(f"Accuracy:    {test_metrics.get('test/accuracy', 0):.4f}\n")
         f.write(f"AUROC:       {test_metrics.get('test/auroc', 0):.4f}\n")
+        f.write(
+            "Average Precision: "
+            f"{test_metrics.get('test/average_precision', 0):.4f}\n"
+        )
         f.write(f"Precision: {test_metrics.get('test/precision', 0):.4f}\n")
         f.write(f"Recall:    {test_metrics.get('test/recall', 0):.4f}\n")
         f.write(f"Loss:      {test_metrics.get('test/loss', 0):.4f}\n")
         f.write(f"Total Training Time: {total_train_time:.2f} seconds\n")
 
-        f.write(f"GPU Start Memory: {gpu_stats['start_memory_mb']:.1f} MB\n")
-        f.write(f"GPU Peak Memory:  {gpu_stats['peak_memory_mb']:.1f} MB\n")
-        f.write(f"GPU End Memory:   {gpu_stats['end_memory_mb']:.1f} MB\n")
-        f.write(f"GPU ΔPeak Memory:{gpu_stats['delta_peak_mb']:.1f} MB "
-                f"({gpu_stats['delta_peak_mb']/1024:.2f} GB)\n")
-        f.write(f"GPU Avg Util:     {gpu_stats['avg_gpu_util_%']:.1f} %\n")
+        if gpu_stats:
+            f.write(f"GPU Start Memory: {gpu_stats['start_memory_mb']:.1f} MB\n")
+            f.write(f"GPU Peak Memory:  {gpu_stats['peak_memory_mb']:.1f} MB\n")
+            f.write(f"GPU End Memory:   {gpu_stats['end_memory_mb']:.1f} MB\n")
+            f.write(
+                f"GPU Delta Peak Memory: {gpu_stats['delta_peak_mb']:.1f} MB "
+                f"({gpu_stats['delta_peak_mb'] / 1024:.2f} GB)\n"
+            )
+            f.write(f"GPU Avg Util:     {gpu_stats['avg_gpu_util_%']:.1f} %\n")
+        else:
+            f.write("GPU Stats: unavailable\n")
 
         f.write(f"Seed:        {cfg.seed}\n")
         f.write(f"Data Seed:   {cfg.dataset.split_params.data_seed}\n")

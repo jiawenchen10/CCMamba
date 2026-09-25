@@ -80,6 +80,9 @@ class DatasetLoss(AbstractLoss):
             dataset_loss = self.criterion(logits, target)
 
         elif self.task == "classification":
+            if target.dim() > 1 and target.size(-1) == 1:
+                target = target.squeeze(-1)
+            target = target.long()
             dataset_loss = self.criterion(logits, target)
 
         elif self.task == "multilabel classification":
@@ -89,8 +92,14 @@ class DatasetLoss(AbstractLoss):
             loss = self.criterion(logits, target)
             # Mask out the loss for NaN values
             loss = loss * mask
-            # Take out average
-            dataset_loss = (loss.sum(dim=-1) / mask.sum(dim=-1)).mean()
+            valid_per_sample = mask.sum(dim=-1)
+            valid_samples = valid_per_sample > 0
+            if not valid_samples.any():
+                # Keep a differentiable zero for an entirely unlabeled batch.
+                dataset_loss = logits.sum() * 0.0
+            else:
+                sample_loss = loss.sum(dim=-1) / valid_per_sample.clamp_min(1)
+                dataset_loss = sample_loss[valid_samples].mean()
 
         else:
             raise Exception("Loss is not defined")

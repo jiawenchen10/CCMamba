@@ -1,5 +1,9 @@
 _target_: topobench.model.TBModel
 
+model_name: hypermamba
+results_model_name: CCMamba-S-Hypergraph-Lifted
+model_domain: hypergraph
+
 
 feature_encoder:
   _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
@@ -9,7 +13,7 @@ feature_encoder:
   proj_dropout: 0.0
 
 backbone:
-  _target_: topomodelx.nn.hypergraph.hypermamba.HyperMamba
+  _target_: models.nn.hypergraph.hypermamba.HyperMamba
   in_channels: ${model.feature_encoder.out_channels}  
   hidden_channels: ${model.feature_encoder.out_channels}
   n_layers: 4
@@ -31,6 +35,21 @@ readout:
   out_channels: ${dataset.parameters.num_classes}
   task_level: ${dataset.parameters.task_level}
   pooling_type: sum
+
+
+
+transforms:
+  _target_: topobench.transforms.data_transform.DataTransform           
+  transform_type: lifting                                               
+  transform_name: HypergraphKHopLifting  
+  k: 3                                 
+  complex_dim: 3                                                        
+  max_cell_length: 18                                                   
+  feature_lifting: ProjectionSum                                        
+  preserve_edge_attr: false                                             
+  neighborhoods: null     
+  node_degree: 10
+
 
 # compile model for faster training with pytorch 2.0
 compile: false

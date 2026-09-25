@@ -15,7 +15,7 @@ feature_encoder:
     - 2
 
 backbone:
-  _target_: topomodelx.nn.simplicial.sccnn.SCCNN
+  _target_: models.nn.simplicial.sccnn.SCCNN
   in_channels_all:
     - ${model.feature_encoder.out_channels}
     - ${model.feature_encoder.out_channels}

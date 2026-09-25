@@ -1,8 +1,48 @@
 """This module contains the Evaluator class that is responsible for computing the metrics."""
 
-from torchmetrics import MetricCollection
+import torch
+from torchmetrics import Metric, MetricCollection
+from torchmetrics.functional.classification import (
+    binary_average_precision,
+    binary_auroc,
+)
 
 from topobench.evaluator import METRICS, AbstractEvaluator
+
+
+class MaskedMultilabelMetric(Metric):
+    """Macro OGB-style metric that ignores missing labels task by task."""
+
+    full_state_update = False
+
+    def __init__(self, metric_name: str):
+        super().__init__()
+        self.metric_name = metric_name
+        self.add_state("predictions", default=[], dist_reduce_fx="cat")
+        self.add_state("targets", default=[], dist_reduce_fx="cat")
+
+    def update(self, preds: torch.Tensor, target: torch.Tensor):
+        self.predictions.append(preds.detach())
+        self.targets.append(target.detach())
+
+    def compute(self):
+        predictions = torch.cat(self.predictions, dim=0)
+        targets = torch.cat(self.targets, dim=0)
+        values = []
+        for task_id in range(targets.size(1)):
+            valid = ~torch.isnan(targets[:, task_id])
+            task_target = targets[valid, task_id].long()
+            task_pred = predictions[valid, task_id]
+            if task_target.numel() == 0 or task_target.unique().numel() < 2:
+                continue
+            if self.metric_name == "auroc":
+                value = binary_auroc(task_pred, task_target)
+            else:
+                value = binary_average_precision(task_pred, task_target)
+            values.append(value)
+        if not values:
+            return torch.tensor(float("nan"), device=predictions.device)
+        return torch.stack(values).mean()
 
 
 class TBEvaluator(AbstractEvaluator):
@@ -49,7 +89,12 @@ class TBEvaluator(AbstractEvaluator):
 
         metrics = {}
         for name in metric_names:
-            if name in ["recall", "precision", "auroc"]:
+            if self.task == "multilabel classification" and name in {
+                "auroc",
+                "average_precision",
+            }:
+                metrics[name] = MaskedMultilabelMetric(name)
+            elif name in ["recall", "precision", "auroc"]:
                 metrics[name] = METRICS[name](average="macro", **parameters)
 
             else:
@@ -85,13 +130,13 @@ class TBEvaluator(AbstractEvaluator):
             self.metrics.update(preds, target.unsqueeze(1))
 
         elif self.task == "classification":
+            if target.dim() > 1 and target.size(-1) == 1:
+                target = target.squeeze(-1)
+            target = target.long()
             self.metrics.update(preds, target)
 
         elif self.task == "multilabel classification":
-            # Raise not supported error
-            raise NotImplementedError(
-                "Multilabel classification is not supported yet"
-            )
+            self.metrics.update(preds, target)
 
         else:
             raise ValueError(f"Invalid task {self.task}")

@@ -1,6 +1,7 @@
 _target_: topobench.model.TBModel
 
-model_name: cccn
+model_name: ccmultimultiattention
+results_model_name: CCMultiAttention
 model_domain: cell
 
 feature_encoder:
@@ -13,8 +14,10 @@ feature_encoder:
     - 0
     - 1
 
+
 backbone:
-  _target_: topomodelx.nn.cell.ccmultiattention.CCMultiAttention 
+  _target_: models.nn.cell.ccmultiattention.CCMultiAttention
+  # /public/chenjiawen/HG/TopoBench/topobench/nn/backbones/cell/ccmamba.py
   in_channels: ${model.feature_encoder.out_channels}
   n_layers: 4
   dropout: 0.0

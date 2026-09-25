@@ -14,7 +14,7 @@ feature_encoder:
     - 1
 
 backbone:
-  _target_: topomodelx.nn.cell.can.CAN
+  _target_: models.nn.cell.can.CAN
   in_channels_0: ${model.feature_encoder.out_channels}
   in_channels_1: ${model.feature_encoder.out_channels}
   out_channels: ${model.feature_encoder.out_channels}

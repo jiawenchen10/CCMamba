@@ -1,0 +1,61 @@
+_target_: topobench.model.TBModel
+
+model_name: topotune_mamba_gated
+results_model_name: CCMamba-S-Combinatorial-Gated
+model_domain: combinatorial
+
+feature_encoder:
+  _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
+  encoder_name: AllCellFeatureEncoder
+  in_channels: ${infer_in_channels:${dataset},${oc.select:transforms,null}}
+  out_channels: 32
+  proj_dropout: 0.
+  selected_dimensions:
+    - 0
+    - 1
+    - 2
+
+backbone:
+  # 唯一和 configs/model/combinatorial/topossm.yaml 的区别：换成门控跨阶聚合变体
+  # 见 models/nn/combinatorial/topossm_gated.py 的说明。
+  _target_: models.nn.combinatorial.topossm_gated.TopoTuneMambaGated
+  _target_: models.nn.combinatorial.topossm_gated.TopoTuneMambaGated
+  hidden_channels: ${model.feature_encoder.out_channels}
+  neighborhoods:
+    - up_adjacency-1
+    - up_incidence-0
+    - down_incidence-2
+    - 2-up_adjacency-0
+  layers: 2
+  use_edge_attr: false
+  activation: relu
+
+  # Mamba params
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  dropout: 0.0
+
+backbone_wrapper:
+  _target_: topobench.nn.wrappers.combinatorial.TuneWrapper
+  _partial_: true
+  wrapper_name: TuneWrapper
+  out_channels: ${model.feature_encoder.out_channels}
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+
+readout:
+  _target_: topobench.nn.readouts.${model.readout.readout_name}
+  readout_name: PropagateSignalDown
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+  hidden_dim: ${model.feature_encoder.out_channels}
+  out_channels: ${dataset.parameters.num_classes}
+  task_level: ${dataset.parameters.task_level}
+  pooling_type: sum
+
+transforms:
+  _target_: topobench.transforms.data_transform.DataTransform
+  transform_type: lifting
+  transform_name: CofaceCCLifting
+  keep_features: True
+
+compile: false

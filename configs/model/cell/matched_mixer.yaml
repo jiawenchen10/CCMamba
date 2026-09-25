@@ -1,0 +1,57 @@
+_target_: topobench.model.TBModel
+
+model_name: matched_mixer_cell
+results_model_name: MatchedMixer-Cell
+model_domain: cell
+
+feature_encoder:
+  _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
+  encoder_name: AllCellFeatureEncoder
+  in_channels: ${infer_in_channels:${dataset},${oc.select:transforms,null}}
+  out_channels: 128
+  proj_dropout: 0.1
+  selected_dimensions:
+    - 0
+    - 1
+
+backbone:
+  _target_: models.nn.cell.matched_mixer.MatchedCellMixer
+  in_channels: ${model.feature_encoder.out_channels}
+  n_layers: 2
+  mixer_type: ccmamba_k
+  dropout: 0.1
+  kernel_dim: 64
+  structural_hidden: 128
+  residual_scale: 0.5
+  aggregate_mode: unnormalized
+  feature_map: elu_plus_one
+  use_layernorm: true
+
+backbone_wrapper:
+  _target_: topobench.nn.wrappers.CCCNWrapper
+  _partial_: true
+  wrapper_name: CCCNWrapper
+  out_channels: ${model.feature_encoder.out_channels}
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+
+readout:
+  _target_: topobench.nn.readouts.${model.readout.readout_name}
+  readout_name: PropagateSignalDown
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+  hidden_dim: ${model.feature_encoder.out_channels}
+  out_channels: ${dataset.parameters.num_classes}
+  task_level: ${dataset.parameters.task_level}
+  pooling_type: sum
+
+transforms:
+  _target_: topobench.transforms.data_transform.DataTransform
+  transform_type: lifting
+  transform_name: CellCycleLifting
+  k: 3
+  complex_dim: 3
+  max_cell_length: 18
+  feature_lifting: ProjectionSum
+  preserve_edge_attr: false
+  neighborhoods: null
+
+compile: false

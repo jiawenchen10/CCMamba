@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Hydra / training outputs
+outputs/
+results/
+logs/
+multirun/
+wandb/
+lightning_logs/
+checkpoints/
+*.ckpt
+*.log
+
+# Data and generated artifacts
+data/
+*.zip
+*.tar
+*.tar.gz
+*.npy
+*.npz
+*.pt
+*.pth
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

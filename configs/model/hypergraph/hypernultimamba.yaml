@@ -1,5 +1,9 @@
 _target_: topobench.model.TBModel
 
+model_name: hypermultimamba
+results_model_name: CCMamba-S-Hypergraph-Multi
+model_domain: hypergraph
+
 
 feature_encoder:
   _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
@@ -9,7 +13,7 @@ feature_encoder:
   proj_dropout: 0.0
 
 backbone:
-  _target_: topomodelx.nn.hypergraph.hypermamba.MultiHeadMamba
+  _target_: models.nn.hypergraph.hypermamba.MultiHeadMamba
   in_channels: ${model.feature_encoder.out_channels}  
   hidden_channels: ${model.feature_encoder.out_channels}
   n_layers: 4

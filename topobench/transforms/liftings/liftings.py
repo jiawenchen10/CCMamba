@@ -1,6 +1,7 @@
 """This module implements the abstract classes for lifting graphs."""
 
 import networkx as nx
+import torch
 import torch_geometric
 from torch_geometric.utils.undirected import is_undirected, to_undirected
 
@@ -65,14 +66,16 @@ class GraphLifting(AbstractLifting):
             for n in range(data.x.shape[0])
         ]
 
+        edge_index = self._get_edge_index(data)
+
         if self.preserve_edge_attr and self._data_has_edge_attr(data):
             # In case edge features are given, assign features to every edge
             edge_index, edge_attr = (
-                data.edge_index,
+                edge_index,
                 (
                     data.edge_attr
-                    if is_undirected(data.edge_index, data.edge_attr)
-                    else to_undirected(data.edge_index, data.edge_attr)
+                    if is_undirected(edge_index, data.edge_attr)
+                    else to_undirected(edge_index, data.edge_attr)
                 ),
             )
             edges = [
@@ -87,7 +90,7 @@ class GraphLifting(AbstractLifting):
             edges = [
                 (i.item(), j.item(), {})
                 for i, j in zip(
-                    data.edge_index[0], data.edge_index[1], strict=False
+                    edge_index[0], edge_index[1], strict=False
                 )
             ]
             self.contains_edge_attr = False
@@ -95,6 +98,24 @@ class GraphLifting(AbstractLifting):
         graph.add_nodes_from(nodes)
         graph.add_edges_from(edges)
         return graph
+
+    @staticmethod
+    def _get_edge_index(data: torch_geometric.data.Data) -> torch.Tensor:
+        """Return graph edges, falling back to adjacency_0 when needed."""
+        edge_index = getattr(data, "edge_index", None)
+        if edge_index is not None:
+            return edge_index.long().contiguous()
+
+        adjacency = getattr(data, "adjacency_0", None)
+        if adjacency is not None:
+            if not adjacency.is_sparse:
+                adjacency = adjacency.to_sparse()
+            return adjacency.coalesce().indices().long().contiguous()
+
+        raise ValueError(
+            "Graph lifting requires either data.edge_index or data.adjacency_0, "
+            f"but neither is available for data fields: {list(data.keys())}"
+        )
 
 
 class PointCloudLifting(AbstractLifting):

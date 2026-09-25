@@ -39,7 +39,11 @@ class RedefineSimplicialNeighbourhoods(
             The same data.
         """
 
-        keys_to_keep = ["x", "x_0", "x_1", "x_2", "y"]
+        keys_to_keep = {
+            key
+            for key in data.keys()
+            if key == "x" or key == "y" or key.startswith("x_")
+        }
         simplicial_complex = data2simplicial(data)
 
         lifted_topology = get_complex_connectivity(

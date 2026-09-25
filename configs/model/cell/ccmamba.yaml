@@ -1,6 +1,7 @@
 _target_: topobench.model.TBModel
 
-model_name: cccn
+model_name: ccmamba
+results_model_name: CCMamba-S-Cellular
 model_domain: cell
 
 feature_encoder:
@@ -13,11 +14,16 @@ feature_encoder:
     - 0
     - 1
 
+    # - 2
+
+
 backbone:
-  _target_: topomodelx.nn.cell.ccmamba.CCMamba
+  _target_: models.nn.cell.ccmambas.CCMamba
+  # /public/chenjiawen/HG/TopoBench/topobench/nn/backbones/cell/ccmamba.py
   in_channels: ${model.feature_encoder.out_channels}
   n_layers: 4
   dropout: 0.0
+  d_state: 16
 
 backbone_wrapper:
   _target_: topobench.nn.wrappers.CCCNWrapper
@@ -34,6 +40,19 @@ readout:
   out_channels: ${dataset.parameters.num_classes}
   task_level: ${dataset.parameters.task_level}
   pooling_type: sum
+
+transforms:
+  _target_: topobench.transforms.data_transform.DataTransform           
+  transform_type: lifting                                               
+  transform_name: CellCycleLifting     
+  k: 3                                 
+  complex_dim: 3                                                        
+  max_cell_length: 18                                                   
+  feature_lifting: ProjectionSum                                        
+  preserve_edge_attr: false                                             
+  neighborhoods: null     
+
+
 
 # compile model for faster training with pytorch 2.0
 compile: false

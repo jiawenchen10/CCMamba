@@ -1,6 +1,6 @@
 """Readout layer that propagates the signal from cells of a certain order to the cells of the lower order."""
 
-import topomodelx
+import models
 import torch
 import torch_geometric
 
@@ -32,7 +32,7 @@ class PropagateSignalDown(AbstractZeroCellReadOut):
             setattr(
                 self,
                 f"agg_conv_{i}",
-                topomodelx.base.conv.Conv(
+                models.base.conv.Conv(
                     hidden_dim, hidden_dim, aggr_norm=False
                 ),
             )

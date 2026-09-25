@@ -1,0 +1,55 @@
+_target_: topobench.model.TBModel
+
+model_name: gin_ccmamba_k
+results_model_name: CCMamba-K-GIN-Cellular
+model_domain: cell
+
+feature_encoder:
+  _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
+  encoder_name: AllCellFeatureEncoder
+  in_channels: ${infer_in_channels:${dataset},${oc.select:transforms,null}}
+  out_channels: 64
+  proj_dropout: 0.1
+  selected_dimensions:
+    - 0
+    - 1
+
+backbone:
+  _target_: models.nn.cell.gin_ccmamba_k.GINCCMambaK
+  in_channels: ${model.feature_encoder.out_channels}
+  gin_ranks: "01"
+  gin_layers: 1
+  gin_dropout: 0.0
+  gin_eps: 0.0
+  gin_train_eps: true
+  gin_residual: true
+  n_layers: 2
+  dropout: 0.1
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  ordering: canonical
+  kernel_dim: 32
+  structural_hidden: 64
+  residual_scale: 0.5
+  aggregate_mode: unnormalized
+  feature_map: elu_plus_one
+  use_layernorm: true
+
+backbone_wrapper:
+  _target_: topobench.nn.wrappers.GINCCMambaWrapper
+  _partial_: true
+  wrapper_name: GINCCMambaWrapper
+  out_channels: ${model.feature_encoder.out_channels}
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+
+readout:
+  _target_: topobench.nn.readouts.${model.readout.readout_name}
+  readout_name: PropagateSignalDown
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+  hidden_dim: ${model.feature_encoder.out_channels}
+  out_channels: ${dataset.parameters.num_classes}
+  task_level: ${dataset.parameters.task_level}
+  pooling_type: sum
+
+compile: false

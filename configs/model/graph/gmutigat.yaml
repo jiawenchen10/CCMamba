@@ -11,13 +11,15 @@ feature_encoder:
   proj_dropout: 0.0
 
 backbone:
-  _target_:  topomodelx.nn.graph.graphmultigat.MultiGAT
+  _target_:  models.nn.graph.graphmultigat.MultiGAT
   in_channels: ${model.feature_encoder.out_channels}
   out_channels: ${model.feature_encoder.out_channels}
   num_layers: 2
   dropout: 0.0
  
 
+
+# /public/chenjiawen/HG/TopoBench/models/nn/graph/graph_mamba.py
 backbone_wrapper:
   _target_: topobench.nn.wrappers.GNNWrapper 
   _partial_: true

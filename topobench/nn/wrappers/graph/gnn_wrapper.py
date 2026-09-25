@@ -24,11 +24,13 @@ class GNNWrapper(AbstractWrapper):
             Dictionary containing the updated model output.
         """
 
-        x_0 = self.backbone(
-            batch.x_0,
-            batch.edge_index,
-            edge_weight=batch.get("edge_weight", None),
-        )
+        kwargs = {"edge_weight": batch.get("edge_weight", None)}
+        if getattr(self.backbone, "supports_edge_attr", False):
+            kwargs["edge_attr"] = batch.get("edge_attr", None)
+        if getattr(self.backbone, "supports_batch", False):
+            kwargs["batch"] = batch.get("batch_0", None)
+
+        x_0 = self.backbone(batch.x_0, batch.edge_index, **kwargs)
 
         model_out = {"labels": batch.y, "batch_0": batch.batch_0}
         model_out["x_0"] = x_0

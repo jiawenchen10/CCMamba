@@ -1,6 +1,7 @@
 _target_: topobench.model.TBModel
 
 model_name: hypermamba
+results_model_name: CCMamba-S-Hypergraph
 model_domain: hypergraph
 
 
@@ -15,17 +16,17 @@ feature_encoder:
 
 
 backbone:
-  _target_: topomodelx.nn.hypergraph.hypergraphmamba.HypergraphMamba
-  in_channels: ${model.feature_encoder.out_channels}   
-  hidden_dim: 128                              
-  out_channels: 128                                        
-  num_heads: 4                                           
-  d_state: 8                                         
-  expand: 2                                            
-  dropout: 0.3                                        
-  norm: layer                                            
-  residual: true                                         
-  n_layers: 2                                          
+  _target_: models.nn.hypergraph.hypergraphmamba.HypergraphMamba
+  in_channels: ${model.feature_encoder.out_channels}  # ✅ 匹配 in_dim_struct
+  hidden_dim: 128                             # 每个 head 的输出维度
+  out_channels: 128                                        # 最终输出维度（经 proj 后）
+  num_heads: 4                                           # ✅ 可以是 int，我们在代码中自动扩展
+  d_state: 8                                         # Mamba 的 state size
+  expand: 2                                             # Mamba 的 expansion factor
+  dropout: 0.3                                        # ✅ 不是 dropout
+  norm: layer                                           # 或 "batch", "none"
+  residual: true                                        # 是否残差连接
+  n_layers: 2                                         # 层数
 
 
 backbone_wrapper:

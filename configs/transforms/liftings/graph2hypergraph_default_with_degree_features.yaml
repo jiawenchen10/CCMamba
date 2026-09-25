@@ -1,0 +1,4 @@
+defaults:
+  - /transforms/data_manipulations@node_degrees: node_degrees
+  - /transforms/data_manipulations@one_hot_node_degree_features: one_hot_node_degree_features
+  - /transforms/liftings/graph2hypergraph@graph2hypergraph_lifting: khop

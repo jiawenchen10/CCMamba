@@ -14,7 +14,7 @@ feature_encoder:
     - 1
 
 backbone:
-  _target_: topomodelx.nn.simplicial.multisan.MultiHeadSAN
+  _target_: models.nn.simplicial.multisan.MultiHeadSAN
   in_channels: ${model.backbone.hidden_channels}
   hidden_channels: ${model.feature_encoder.out_channels}
   n_filters: 2

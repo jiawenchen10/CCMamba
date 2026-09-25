@@ -16,7 +16,7 @@ feature_encoder:
 
 
 backbone:
-  _target_: topomodelx.nn.simplicial.sca_cmps.SCACMPS
+  _target_: models.nn.simplicial.sca_cmps.SCACMPS
   in_channels_all: 128
   complex_dim: 2
   n_layers: 2

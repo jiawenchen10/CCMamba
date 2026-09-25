@@ -24,7 +24,6 @@ class HypergraphWrapper(AbstractWrapper):
             Dictionary containing the updated model output.
         """
 
-        print(batch.incidence_hyperedges.shape)
         x_0, x_1 = self.backbone(batch.x_0, batch.incidence_hyperedges)
         model_out = {"labels": batch.y, "batch_0": batch.batch_0}
         model_out["x_0"] = x_0

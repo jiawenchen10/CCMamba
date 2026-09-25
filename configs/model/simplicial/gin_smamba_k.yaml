@@ -1,0 +1,63 @@
+_target_: topobench.model.TBModel
+
+model_name: gin_smamba_k
+results_model_name: CCMamba-K-GIN-Simplex
+model_domain: simplicial
+
+feature_encoder:
+  _target_: topobench.nn.encoders.${model.feature_encoder.encoder_name}
+  encoder_name: AllCellFeatureEncoder
+  in_channels: ${infer_in_channels:${dataset},${oc.select:transforms,null}}
+  out_channels: 64
+  proj_dropout: 0.1
+
+backbone:
+  _target_: models.nn.simplicial.gin_smamba_k.GINSMambaK
+  in_channels_all:
+    - ${model.feature_encoder.out_channels}
+    - ${model.feature_encoder.out_channels}
+    - ${model.feature_encoder.out_channels}
+  hidden_channels_all:
+    - ${model.backbone.in_channels_all[0]}
+    - ${model.backbone.in_channels_all[1]}
+    - ${model.backbone.in_channels_all[2]}
+  conv_order: 1
+  sc_order: 2
+  gin_ranks: "02"
+  gin_layers: 1
+  gin_dropout: 0.0
+  gin_eps: 0.0
+  gin_train_eps: true
+  gin_residual: true
+  aggr_norm: false
+  update_func: sigmoid
+  n_layers: 2
+  dropout: 0.1
+  expand: 2
+  d_state: 16
+  max_drop_path: 0.1
+  ordering: canonical
+  kernel_dim: 32
+  structural_hidden: 64
+  residual_scale: 0.5
+  aggregate_mode: unnormalized
+  feature_map: elu_plus_one
+  use_layernorm: true
+
+backbone_wrapper:
+  _target_: topobench.nn.wrappers.SCCNWrapper
+  _partial_: true
+  wrapper_name: SCCNWrapper
+  out_channels: ${model.feature_encoder.out_channels}
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+
+readout:
+  _target_: topobench.nn.readouts.${model.readout.readout_name}
+  readout_name: PropagateSignalDown
+  num_cell_dimensions: ${infer_num_cell_dimensions:${oc.select:model.feature_encoder.selected_dimensions,null},${model.feature_encoder.in_channels}}
+  hidden_dim: ${model.feature_encoder.out_channels}
+  out_channels: ${dataset.parameters.num_classes}
+  task_level: ${dataset.parameters.task_level}
+  pooling_type: sum
+
+compile: false

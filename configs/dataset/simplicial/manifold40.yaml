@@ -1,0 +1,37 @@
+loader:
+  _target_: topobench.data.loaders.Manifold40SimplicialDatasetLoader
+  parameters:
+    data_domain: simplicial
+    data_type: mesh
+    data_name: Manifold40
+    data_dir: ${paths.data_dir}/${dataset.loader.parameters.data_domain}/${dataset.loader.parameters.data_type}
+    model_domain: simplicial
+    # "original" is 132 MB; optional "maps" preserves SubdivNet's subdivision
+    # hierarchy but downloads a 10.76 GB archive.
+    variant: ${oc.env:MANIFOLD40_VARIANT,original}
+    max_train_samples: ${oc.decode:${oc.env:MANIFOLD40_MAX_TRAIN,20}}
+    max_test_samples: ${oc.decode:${oc.env:MANIFOLD40_MAX_TEST,5}}
+    sample_seed: 0
+    val_ratio: 0.1
+
+parameters:
+  num_features: [6, 4, 10]
+  num_classes: 40
+  task: classification
+  loss_type: cross_entropy
+  monitor_metric: accuracy
+  task_level: graph
+
+split_params:
+  learning_setting: inductive
+  data_split_dir: ${paths.data_dir}/data_splits/${dataset.loader.parameters.data_name}
+  data_seed: 0
+  split_type: fixed
+  k: 10
+  train_prop: 0.8
+
+dataloader_params:
+  batch_size: 4
+  num_workers: 0
+  pin_memory: False
+  persistent_workers: False

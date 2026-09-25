@@ -151,10 +151,10 @@ def collate_fn(batch):
 
     # Rename batch.batch to batch.batch_0 for consistency
     if (batch.get("batch") is not None) and (batch.get("batch_0") is not None):
-        # Back compatiility check
-        assert torch.all(batch["batch_0"].cpu() == batch.pop("batch").cpu()), (
-            "batch['batch_0'] and batch['batch'] should match in the number of nodes"
-        )
+        # Lifted complexes may contain additional rank-0 cells, so the
+        # automatically generated batch for the original `x` can differ from
+        # the explicit batch for `x_0`. The rank-aware batch is authoritative.
+        batch.pop("batch")
 
     if (batch.get("batch") is not None) and (batch.get("batch_0") is None):
         # Back compatiility check

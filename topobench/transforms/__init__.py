@@ -26,6 +26,9 @@ from topobench.transforms.liftings.pointcloud2simplicial import (
 from topobench.transforms.liftings.simplicial2combinatorial import (
     SIMPLICIAL2COMBINATORIAL_LIFTINGS,
 )
+from topobench.transforms.liftings.simplicial2cell import (
+    SIMPLICIAL2CELL_LIFTINGS,
+)
 
 LIFTINGS = {
     **GRAPH2CELL_LIFTINGS,
@@ -36,6 +39,7 @@ LIFTINGS = {
     **GRAPH2COMBINATORIAL_LIFTINGS,
     **HYPERGRAPH2COMBINATORIAL_LIFTINGS,
     **SIMPLICIAL2COMBINATORIAL_LIFTINGS,
+    **SIMPLICIAL2CELL_LIFTINGS,
 }
 
 TRANSFORMS: dict[Any, Any] = {

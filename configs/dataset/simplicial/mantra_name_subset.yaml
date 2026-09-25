@@ -1,0 +1,45 @@
+loader:
+  _target_: topobench.data.loaders.MantraSimplicialDatasetLoader
+  parameters: 
+    data_domain: simplicial
+    data_type: topological 
+    data_name: MANTRA
+    result_name: mantra_name_subset
+    data_dir: ${paths.data_dir}/${dataset.loader.parameters.data_domain}/${dataset.loader.parameters.data_type}
+    manifold_dim: 2
+    version: "v0.0.5"
+    load_as_graph: False
+    task_variable: "name" # Options: ['name', 'genus', 'orientable'] To use 'torsion_coefficients', 'betti_numbers' fix multilabel multiclass issue
+    model_domain: ${model.model_domain}
+    subset_size: ${oc.env:MANTRA_SUBSET_SIZE,4000}
+    subset_seed: ${oc.env:MANTRA_SUBSET_SEED,0}
+    subset_index: ${oc.env:MANTRA_SUBSET_INDEX,0}
+
+# Data definition
+parameters:
+  # In the case of higher-order datasets we have multiple feature dimentions 
+  num_features: [1,1,1]
+  num_classes: 21 # Num classes depents on the task_variable
+
+  # Dataset parameters
+  task: classification
+  loss_type: cross_entropy
+  monitor_metric: accuracy
+  task_level: graph 
+  data_seed: 0
+
+#splits
+split_params:
+  learning_setting: inductive 
+  data_split_dir: ${paths.data_dir}/data_splits/${dataset.loader.parameters.data_name}_${dataset.loader.parameters.task_variable}_subset_${dataset.loader.parameters.subset_size}_${dataset.loader.parameters.subset_seed}_${dataset.loader.parameters.subset_index}
+  data_seed: 0
+  split_type: random #'k-fold' # either "k-fold" or "random" strategies
+  k: 10 # for "k-fold" Cross-Validation
+  train_prop: 0.5 # for "random" strategy splitting
+
+# Dataloader parameters
+dataloader_params:
+  batch_size: 5
+  num_workers: 0
+  pin_memory: False
+  persistent_workers: False

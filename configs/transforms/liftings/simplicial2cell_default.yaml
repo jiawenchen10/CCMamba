@@ -1,0 +1,2 @@
+defaults:
+  - /transforms/liftings/simplicial2cell@simplicial2cell_lifting: identity

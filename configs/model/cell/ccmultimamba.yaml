@@ -1,6 +1,7 @@
 _target_: topobench.model.TBModel
 
-model_name: cccn
+model_name: ccmultimamba
+results_model_name: CCMamba-S-Cellular-Multi
 model_domain: cell
 
 feature_encoder:
@@ -14,7 +15,8 @@ feature_encoder:
     - 1
 
 backbone:
-  _target_: topomodelx.nn.cell.ccmultimamba.CCMultiMamba 
+  _target_: models.nn.cell.ccmultimamba.CCMultiMamba
+  # /public/chenjiawen/HG/TopoBench/topobench/nn/backbones/cell/ccmamba.py
   in_channels: ${model.feature_encoder.out_channels}
   num_heads: 4
   n_layers: 4

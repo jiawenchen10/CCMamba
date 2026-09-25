@@ -15,12 +15,12 @@ loader:
 parameters:
   # In the case of higher-order datasets we have multiple feature dimentions 
   num_features: [1,1,1]
-  #num_classes: 2 # Num classes depents on the task_variable
+  num_classes: 9 # Betti-number patterns are encoded as categorical labels.
 
   # Dataset parameters
-  # task: classification     # TODO: adapt pipeline to support multilabel classification
-  # loss_type: cross_entropy # TODO: adapt pipeline to support multilabel classification
-  # monitor_metric: accuracy # TODO: adapt pipeline to support multilabel classification
+  task: classification
+  loss_type: cross_entropy
+  monitor_metric: accuracy
   task_level: graph 
   data_seed: 0
 

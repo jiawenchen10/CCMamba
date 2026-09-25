@@ -1,0 +1,33 @@
+# Dataset loader config
+loader:
+  _target_: topobench.data.loaders.CitationHypergraphDatasetLoader
+  parameters:
+    data_domain: hypergraph
+    data_type: dhg_bench
+    data_name: ${oc.env:DHG_BENCH_DATASET,house-committees}
+    data_dir: ${paths.data_dir}/${dataset.loader.parameters.data_domain}/${dataset.loader.parameters.data_type}
+
+# Dataset parameters
+parameters:
+  num_features: ${oc.env:DHG_BENCH_NUM_FEATURES,1}
+  num_classes: ${oc.env:DHG_BENCH_NUM_CLASSES,2}
+  task: classification
+  loss_type: cross_entropy
+  monitor_metric: accuracy
+  task_level: node
+  source: DHG-Bench
+
+#splits
+split_params:
+  learning_setting: transductive
+  data_split_dir: ${paths.data_dir}/data_splits/${dataset.loader.parameters.data_name}
+  data_seed: 0
+  split_type: random
+  k: 10
+  train_prop: 0.5
+
+# Dataloader parameters
+dataloader_params:
+  batch_size: 1
+  num_workers: 1
+  pin_memory: False
