@@ -1,26 +1,8 @@
-#!/usr/bin/env bash
-# ============================================================================
-# CCMamba-K graph-to-cell maximum cell length ablation.
-#
-# This script follows the CCMamba-S graph-level over-smoothing setup, keeps the
-# source data fixed to graph datasets, lifts them to cell complexes with
-# CellCycleLifting, and varies the lifting parameter
-# transforms.graph2cell_lifting.max_cell_length.
-#
-# Usage:
-#   cd /public/chenjiawen/HG/TopoBench
-#   CUDA_DEVICES="0 1 2 3" MAX_PARALLEL=4 \
-#     bash scripts/paper_experiments/24_graph2cell_ccmamba_k_max_cell_length_ablation.sh
-#
-# Dry run:
-#   bash scripts/paper_experiments/24_graph2cell_ccmamba_k_max_cell_length_ablation.sh --dry-run
-# ============================================================================
 
 set -u
 set -o pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/public/chenjiawen/HG/TopoBench}"
-PYTHON_BIN="${PYTHON_BIN:-/home/chenjiawen/miniconda3/envs/eqmb/bin/python}"
+
 CUDA_DEVICE="${CUDA_DEVICE:-0}"
 CUDA_DEVICES="${CUDA_DEVICES:-${CUDA_DEVICE}}"
 MAX_PARALLEL="${MAX_PARALLEL:-1}"

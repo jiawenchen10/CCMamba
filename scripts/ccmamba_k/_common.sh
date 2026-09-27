@@ -10,7 +10,7 @@
 set -u
 set -o pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/public/chenjiawen/HG/TopoBench}"
+
 PYTHON_BIN="${PYTHON_BIN:-python}"
 CUDA_DEVICE="${CUDA_DEVICE:-0}"
 CUDA_DEVICES="${CUDA_DEVICES:-${CUDA_DEVICE}}"

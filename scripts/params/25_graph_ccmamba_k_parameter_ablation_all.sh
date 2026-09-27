@@ -1,21 +1,3 @@
-#!/usr/bin/env bash
-# ============================================================================
-# Run all CCMamba-K graph-level parameter ablations with the same default
-# training protocol as the CCMamba-S graph-level over-smoothing experiments.
-#
-# Includes:
-#   1) graph/gmamba_k d_state sweep
-#   2) graph/gmamba_k kernel_dim sweep
-#   3) graph -> cell/ccmamba_k max_cell_length sweep
-#
-# Usage:
-#   cd /public/chenjiawen/HG/TopoBench
-#   CUDA_DEVICES="0 1 2 3" MAX_PARALLEL=4 \
-#     bash scripts/paper_experiments/25_graph_ccmamba_k_parameter_ablation_all.sh
-#
-# Dry run:
-#   bash scripts/paper_experiments/25_graph_ccmamba_k_parameter_ablation_all.sh --dry-run
-# ============================================================================
 
 set -euo pipefail
 

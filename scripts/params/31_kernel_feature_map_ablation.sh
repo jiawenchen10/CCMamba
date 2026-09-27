@@ -6,8 +6,7 @@ set -o pipefail
 # Sweeps feature_map and d_psi (= model.backbone.kernel_dim).
 # Supports TopoBench real/synthetic datasets and BREC/SR pairwise expressiveness.
 
-PROJECT_ROOT="${PROJECT_ROOT:-/public/chenjiawen/HG/TopoBench}"
-PYTHON_BIN="${PYTHON_BIN:-/home/chenjiawen/miniconda3/envs/eqmb/bin/python}"
+
 CUDA_DEVICES="${CUDA_DEVICES:-0}"
 MAX_PARALLEL="${MAX_PARALLEL:-1}"
 
