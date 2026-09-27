@@ -1,10 +1,4 @@
-#!/usr/bin/env bash
-# Eq. (8) / phi_2 Combiner ablation for CCMamba-K.
-# The sweep compares unnormalized sum (default) with mean, max, and attention.
-#
-# Results are written to named directories, not Hydra's numeric multirun
-# directories:
-#   <RESULTS_DIR>/<domain>/<dataset-label>/fusion_<mode>/seed_<seed>/
+
 
 set -euo pipefail
 

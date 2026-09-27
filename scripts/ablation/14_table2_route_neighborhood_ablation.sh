@@ -1,18 +1,4 @@
-#!/usr/bin/env bash
-# ============================================================================
-# Table 2 ablation: route/neighborhood contribution inside lifted CC Mamba.
-#
-# This isolates which multi-rank relations are useful after the graph has been
-# lifted to a combinatorial complex. The model, data, lifting, hidden size, and
-# training budget are fixed; only model.backbone.neighborhoods changes.
-#
-# Default route set in configs/model/combinatorial/topossm.yaml:
-#   [up_adjacency-1, up_incidence-0, down_incidence-2, 2-up_adjacency-0]
-#
-# Example:
-#   bash scripts/paper_experiments/ablation/14_table2_route_neighborhood_ablation.sh
-#   DATASETS="cocitation_cora" MAX_EPOCHS=5 bash scripts/paper_experiments/ablation/14_table2_route_neighborhood_ablation.sh
-# ============================================================================
+
 set -u
 
 CUDA_DEVICE="${CUDA_DEVICE:-0}"

@@ -1,7 +1,3 @@
-#!/usr/bin/env bash
-# Component ablations for CCMamba-S on graph classification datasets.
-# Domains: graph, hypergraph, simplicial, cell. Uses copied ablation-only
-# model/config files so the main experiments are untouched.
 
 set -u
 set -o pipefail

@@ -130,6 +130,7 @@ bash scripts/ablation/32_gate_expressivity_ablation.sh
 ```
 
 All ablation and parameter scripts should be evaluated using validation metrics. Test metrics must not be used to select hyperparameters, ablation variants, or the checkpoint used for reporting.
+
 ## 5. Quick start
 
 Run commands from the repository root, where `.project-root` is located.

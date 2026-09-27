@@ -2,12 +2,6 @@
 set -u
 set -o pipefail
 
-# E2. Unnormalized vs normalized aggregate ablation for Proposition 5.
-# Runs:
-#   aggregate_mode in {unnormalized, normalized, remove_z}
-#   use_layernorm in {true, false}
-# on real TopoBench datasets and, if configured, synthetic cardinality datasets.
-
 
 CUDA_DEVICES="${CUDA_DEVICES:-0}"
 MAX_PARALLEL="${MAX_PARALLEL:-1}"

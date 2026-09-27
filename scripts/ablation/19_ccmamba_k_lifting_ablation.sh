@@ -1,26 +1,3 @@
-#!/usr/bin/env bash
-# ============================================================================
-# CCMamba-K lifting ablation on graph-level tasks.
-#
-# Goal:
-#   Test how different lifting methods affect CCMamba-K under four structures:
-#   native graph, graph->hypergraph, graph->simplicial, and graph->cell.
-#
-# Defaults are intentionally conservative. Unsupported liftings are allowed to
-# fail; each run still writes a manifest row and a per-run log file.
-#
-# Usage:
-#   bash scripts/paper_experiments/ablation/19_ccmamba_k_lifting_ablation.sh
-#
-# Useful overrides:
-#   DOMAINS="hypergraph simplicial cell" \
-#   HYPERGRAPH_LIFTINGS="khop knn kernel" \
-#   SIMPLICIAL_LIFTINGS="clique khop line dnd" \
-#   CELL_LIFTINGS="cycle discrete_configuration_complex" \
-#   DATASETS="graph/MUTAG graph/PROTEINS" \
-#   SEEDS="0 3 5 7 9" \
-#   bash scripts/paper_experiments/ablation/19_ccmamba_k_lifting_ablation.sh
-# ============================================================================
 
 set -u
 set -o pipefail

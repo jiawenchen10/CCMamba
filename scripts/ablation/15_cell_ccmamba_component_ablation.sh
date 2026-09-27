@@ -1,7 +1,3 @@
-#!/usr/bin/env bash
-# Component ablation for CCMamba-S (cellular) on graph classification datasets.
-# This script uses copied ablation-only model/config files and does not modify
-# the main cell/ccmamba implementation.
 
 set -u
 set -o pipefail

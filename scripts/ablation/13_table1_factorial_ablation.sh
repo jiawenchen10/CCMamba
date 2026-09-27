@@ -1,23 +1,4 @@
-#!/usr/bin/env bash
-# ============================================================================
-# Table 1 ablation: disentangle CC abstraction, SSM encoder, and lifting.
-#
-# Factorial design on the same dataset/splits/training budget:
-#   A = GNN    + raw graph
-#   B = GNN    + lifted combinatorial complex
-#   C = Mamba  + raw graph
-#   D = Mamba  + lifted combinatorial complex (CCMamba/TopoSSM)
-#
-# Report:
-#   CC abstraction gain  = B - A
-#   SSM-on-CC gain       = D - B
-#   CC benefit for SSM   = D - C
-#   interaction          = D - C - (B - A)
-#
-# Example:
-#   bash scripts/paper_experiments/ablation/13_table1_factorial_ablation.sh
-#   DATASETS="cocitation_cora" MAX_EPOCHS=5 bash scripts/paper_experiments/ablation/13_table1_factorial_ablation.sh
-# ============================================================================
+
 set -u
 
 CUDA_DEVICE="${CUDA_DEVICE:-0}"

@@ -1,22 +1,4 @@
-#!/bin/bash
-# ============================================================================
-# 实验 4: 排序策略消融 (canonical / bfs / degree / random) —— 真实数据
-# ----------------------------------------------------------------------------
-# models/nn/simplicial/smambas.py::SMamba 已经实现了排序消融的接口
-# (ordering="canonical"|"bfs"|"degree"|"random"|"norm_desc"|"norm_asc"|
-# "reverse")，但仓库现有的 configs/model/simplicial/smamba.yaml 从来没有
-# 显式传过 ordering 参数，一直用的是默认值 canonical（也就是完全没有用到
-# 拓扑感知排序）。
-#
-# 这个实验直接回答"拓扑感知排序 (bfs/degree) 相比 canonical/random 到底有没有
-# 实际帮助"——这是回应"Mamba 理解图结构有问题"这个质疑最直接的正面证据。
-#
-# 注意: 命令行里通过 model.backbone.ordering=... 覆盖，需要 SMamba 的
-# __init__ 签名支持 ordering 这个关键字（已经支持，见 smambas.py 第 309 行）。
-# 深度固定在一个中等值 (比如 4) 上跑排序消融，避免深度和排序两个维度一起变
-# 导致结果难以解读；如果想要"深度 x 排序"的完整交叉表，可以把 DEPTHS 也加进
-# --multirun 的组合里（去掉下面 FIXED_DEPTH，换成 model.backbone.n_layers=${DEPTHS}）。
-# ============================================================================
+
 set -e
 
 RESULTS_DIR="EDIT_ME/results/ordering_ablation"
