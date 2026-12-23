@@ -19,7 +19,7 @@ Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and
 https://doi.org/10.48550/arXiv.2304.10031), [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642), and [Topological Deep Learning: Going Beyond Graph Data](https://arxiv.org/pdf/2206.00606) papers.
 
 <p align="center">
-  <img src="imgs/figure01.jpg" width="800" alt="" align=center />
+  <img src="imgs/figure01.jpg" width="1200" alt="" align=center />
 </p>
 
  
