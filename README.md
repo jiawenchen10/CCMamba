@@ -1,7 +1,7 @@
 
 
 <h3 align="center">
-    CCMamba: Rank-Aware State-Space Modeling from Causal Scans to Incidence-Structured Mixing on Combinatorial Complexes
+CCMamba: Rank-Aware State-Space Modeling from Causal Scans to Incidence-Structured Mixing on Combinatorial Complexes
 </h3>
 
 <p align="center">
@@ -19,11 +19,24 @@ Combinatorial Complex generalizes graphs, hypergraphs, simplicial complexes, and
 https://doi.org/10.48550/arXiv.2304.10031), [TopoBench: A Framework for Benchmarking Topological Deep Learning](https://arxiv.org/pdf/2406.06642), and [Topological Deep Learning: Going Beyond Graph Data](https://arxiv.org/pdf/2206.00606) papers.
 
 <p align="center">
-  <img src="imgs/figure01.jpg" width="700">
+  <img src="imgs/figure01.jpg" width="800" alt="" align=center />
 </p>
 
  
+## Citation
 
+If you find this repository helpful for your research, please cite our paper. 
+
+```tex
+@inproceedings{chen2026ccmamba,
+  title={CCMamba: Rank-Aware State-Space Modeling from Causal Scans to Incidence-Structured Mixing on Combinatorial Complexes},
+  author        = {Chen, Jiawen and Shao, Qi and Zhou, Mingtong and Wei, Mengli and Chen, Duxin and Yu, Wenwu},
+  booktitle={The Fifteenth International International Conference on Learning Representations},
+  year={2027}
+}
+
+
+```
 
  
 **Abstract**: Selective state space models (SSMs) rely on ordered scans, whereas combinatorial complexes, a general framework encompassing graphs, hypergraphs, simplicial complexes, and cellular complexes, have no canonical ordering of their cells. Imposing a linearization, as in existing Graph Mamba approaches, can introduce order dependence because causal selective scans induce position-dependent, block lower-triangular mixing. We study this mismatch by separating the support of a mixing operator from its factorized content-dependent interactions, and introduce Combinatorial Complex Mamba (CCMamba), a rank-aware framework that combines incidence-based cross-rank lifting with two complementary structured mixers. CCMamba-S preserves bidirectional selective SSM scans and efficient fused sequence processing, while remaining sensitive to the chosen within-rank ordering. CCMamba-K instead replaces causal sequence support with incidence-supported, index-free structural gating and factorized kernel mixing, providing permutation-equivariant mixing without requiring a cell linearization. We characterize the order sensitivity of causal scans, establish the permutation equivariance and structural factorization of CCMamba-K, and give a conditional characterization of its expressive power under explicit assumptions. Experiments across graph, hypergraph, simplicial-complex, and cellular-complex benchmarks show that CCMamba achieves competitive predictive performance, with memory and runtime advantages over the evaluated attention-based baselines in several higher-order settings.
